@@ -4,9 +4,8 @@ import '../screens/auth/login_screen.dart';
 // Admin Screens
 import '../screens/admin/admin_screens/admin_dashboard.dart';
 import '../screens/admin/admin_screens/accounts_screen.dart';
-import '../screens/admin/admin_screens/inventory_screen.dart';
+import '../screens/admin/inventory/screens/inventory_screen.dart';
 import '../screens/admin/admin_screens/manage_users_screen.dart';
-// import '../screens/admin/admin_screens/admin_orders_screen.dart';
 import '../screens/admin/admin_screens/reveiws_screen.dart';
 import '../screens/admin/admin_screens/settings_screen.dart';
 import '../screens/admin/admin_screens/reports_screen.dart' as admin;
@@ -26,6 +25,9 @@ import '../screens/accountant/transactions_screen.dart';
 import '../screens/accountant/expenses_screen.dart';
 import '../screens/accountant/reports_screen.dart' as accountant;
 import '../screens/accountant/salary_screen.dart';
+
+// Admin Salary Screen
+import '../screens/admin/admin_screens/admin_salary_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   final String role;
@@ -63,7 +65,7 @@ class AppDrawer extends StatelessWidget {
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
-                (route) => false, // Remove all previous routes
+                (route) => false,
               );
             },
           ),
@@ -74,7 +76,6 @@ class AppDrawer extends StatelessWidget {
 
   List<Widget> _buildMenuItems(BuildContext context) {
     switch (role.toLowerCase()) {
-      // ✅ ADMIN
       case 'admin':
         final adminName = userName ?? 'Admin';
         return [
@@ -115,8 +116,12 @@ class AppDrawer extends StatelessWidget {
             "Inventory",
             InventoryScreen(adminName: adminName),
           ),
-          // _menuItem(context, Icons.shopping_bag, "Orders",
-          //     OrdersScreen(adminName: adminName)),
+          _menuItem(
+            context,
+            Icons.account_balance_wallet,
+            "Credit Salary",
+            AdminSalaryScreen(),
+          ),
           _menuItem(
             context,
             Icons.settings,
@@ -125,10 +130,8 @@ class AppDrawer extends StatelessWidget {
           ),
         ];
 
-      // ✅ SUPERVISOR
       case 'supervisor':
-        if (userName == null)
-          return [const ListTile(title: Text("No supervisor selected"))];
+        if (userName == null) return [const ListTile(title: Text("No supervisor selected"))];
         return [
           _menuItem(
             context,
@@ -147,7 +150,7 @@ class AppDrawer extends StatelessWidget {
             context,
             Icons.bar_chart,
             "Reports",
-            ReportsScreen(supervisorName: userName!),
+            ReportsScreen(supervisorName: userName!, userName: '',),
           ),
           _menuItem(
             context,
@@ -157,10 +160,8 @@ class AppDrawer extends StatelessWidget {
           ),
         ];
 
-      // ✅ STAFF
       case 'staff':
-        if (userName == null)
-          return [const ListTile(title: Text("No staff selected"))];
+        if (userName == null) return [const ListTile(title: Text("No staff selected"))];
         return [
           _menuItem(
             context,
@@ -177,9 +178,7 @@ class AppDrawer extends StatelessWidget {
           ),
         ];
 
-      // ✅ ACCOUNTANT
       case 'accountant':
-        final accName = userName ?? 'Accountant';
         return [
           _menuItem(
             context,
@@ -204,7 +203,7 @@ class AppDrawer extends StatelessWidget {
             context,
             Icons.bar_chart,
             "Reports",
-            const accountant.ReportsScreen(),
+            const accountant.ReportsScreen(userName: '',),
           ),
           _menuItem(
             context,
@@ -232,14 +231,12 @@ class AppDrawer extends StatelessWidget {
       onTap: () {
         Navigator.pop(context);
         if (isDashboard) {
-          // Replace current stack for dashboards to prevent going back
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (_) => screen),
             (route) => false,
           );
         } else {
-          // Push normally for sub-screens
           Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
         }
       },

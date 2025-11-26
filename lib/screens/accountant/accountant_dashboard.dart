@@ -14,7 +14,7 @@ class AccountantDashboard extends StatelessWidget {
       {
         'title': 'Transactions',
         'icon': Icons.swap_horiz,
-        'screen': const TransactionsScreen(),
+        'screen': const TransactionsScreen(), // ✅ Updated
       },
       {
         'title': 'Expenses',
@@ -24,7 +24,7 @@ class AccountantDashboard extends StatelessWidget {
       {
         'title': 'Reports',
         'icon': Icons.bar_chart,
-        'screen': const ReportsScreen(),
+        'screen': const ReportsScreen(userName: '',),
       },
       {
         'title': 'Salary',
@@ -42,19 +42,20 @@ class AccountantDashboard extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: GridView.builder(
+          itemCount: cards.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
           ),
-          itemCount: cards.length,
           itemBuilder: (context, index) {
             final card = cards[index];
             return GestureDetector(
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => card['screen'] as Widget),
+                  MaterialPageRoute(
+                      builder: (_) => card['screen'] as Widget),
                 );
               },
               child: Card(

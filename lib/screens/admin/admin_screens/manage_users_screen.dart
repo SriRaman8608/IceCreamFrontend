@@ -1,11 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../widgets/add_user_form.dart';
-// ignore: unused_import
-import '../widgets/user_list.dart';
-import '../admin_screens/user_service.dart';
-import 'admin_dashboard.dart';
 import 'package:open_file/open_file.dart';
+import '../../admin/admin_screens/user_service.dart';
+import '../../admin/admin_screens/admin_dashboard.dart';
+import '../widgets/add_user_popup.dart';
 
 class ManageUsersScreen extends StatefulWidget {
   final String adminName;
@@ -29,49 +27,55 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
     setState(() {});
   }
 
-  Future<void> _addUser({
-    required String name,
-    required String email,
-    required String username,
-    required String password,
-    required String role,
-    String? photoPath,
-    String? aadharPath,
-  }) async {
-    await UserService.addUser(
-      name: name,
-      email: email,
-      username: username,
-      password: password,
-      role: role,
-      photoPath: photoPath,
-      aadharPath: aadharPath,
+  void _addUser() {
+    showDialog(
+      context: context,
+      builder: (_) => AddUserPopup(
+        onSubmit: (data) async {
+          await UserService.addUser(
+            name: data["name"],
+            email: data["email"],
+            phone: data["phone"],
+            password: data["password"],
+            role: data["role"],
+            salary: data["salary"],
+            location: data["location"],
+            joiningDate: data["joiningDate"],
+            photoPath: data["photoPath"],
+            aadharPath: data["aadharPath"],
+            createdAt: DateTime.now(),
+          );
+          _loadUsers();
+          Navigator.pop(context);
+        },
+      ),
     );
-    _loadUsers();
   }
 
-  // ignore: unused_element
-  Future<void> _updateUser(
-    int index, {
-    required String name,
-    required String email,
-    required String username,
-    required String password,
-    required String role,
-    String? photoPath,
-    String? aadharPath,
-  }) async {
-    await UserService.updateUser(
-      index,
-      name: name,
-      email: email,
-      username: username,
-      password: password,
-      role: role,
-      photoPath: photoPath,
-      aadharPath: aadharPath,
+  void _editUser(int index) {
+    showDialog(
+      context: context,
+      builder: (_) => AddUserPopup(
+        initialData: users[index],
+        onSubmit: (data) async {
+          await UserService.updateUser(
+            index,
+            name: data["name"],
+            email: data["email"],
+            phone: data["phone"],
+            password: data["password"],
+            role: data["role"],
+            salary: data["salary"],
+            location: data["location"],
+            joiningDate: data["joiningDate"],
+            photoPath: data["photoPath"],
+            aadharPath: data["aadharPath"],
+          );
+          _loadUsers();
+          Navigator.pop(context);
+        },
+      ),
     );
-    _loadUsers();
   }
 
   Future<void> _deleteUser(int index) async {
@@ -79,13 +83,22 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
     _loadUsers();
   }
 
-  void _previewFile(String? path) {
+  void _openFile(String? path) {
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
       OpenFile.open(path);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("File not available")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("File not found")));
+    }
+  }
+
+  String _formatDate(dynamic date) {
+    if (date == null) return "-";
+    try {
+      DateTime dt = date is DateTime ? date : DateTime.parse(date);
+      return "${dt.day}/${dt.month}/${dt.year}";
+    } catch (_) {
+      return "-";
     }
   }
 
@@ -105,85 +118,70 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Add/Edit User Form
-            AddUserForm(
-              roles: ['admin', 'supervisor', 'staff', 'accountant'],
-              showUsernamePassword: true,
-              onAddUser: ({
-                required name,
-                required email,
-                required username,
-                required password,
-                required role,
-                photoPath,
-                aadharPath,
-              }) =>
-                  _addUser(
-                name: name,
-                email: email,
-                username: username,
-                password: password,
-                role: role,
-                photoPath: photoPath,
-                aadharPath: aadharPath,
-              ),
-            ),
-            const SizedBox(height: 20),
 
-            // Users List
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.pinkAccent,
+        onPressed: _addUser,
+        child: const Icon(Icons.add),
+      ),
+
+      body: users.isEmpty
+          ? const Center(child: Text("No employees available"))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
               itemCount: users.length,
               itemBuilder: (context, index) {
-                final user = users[index];
+                final u = users[index];
+
                 return Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  elevation: 4,
+                  elevation: 3,
                   margin: const EdgeInsets.symmetric(vertical: 8),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundImage: user['photoPath'] != null
-                          ? FileImage(File(user['photoPath']))
+                      backgroundImage: (u['photoPath'] != null &&
+                              u['photoPath'].toString().isNotEmpty)
+                          ? FileImage(File(u['photoPath']))
                           : null,
-                      child: user['photoPath'] == null
+                      child: (u['photoPath'] == null ||
+                              u['photoPath'].toString().isEmpty)
                           ? const Icon(Icons.person)
                           : null,
                     ),
-                    title: Text(user['name'] ?? 'Unnamed'),
-                    subtitle: Text(user['role'] ?? ''),
+                    title: Text(u['name']),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Role: ${u['role']}"),
+                        Text("Salary: ₹${u['salary']}"),
+                        Text("Location: ${u['location']}"),
+                        Text("Joining: ${_formatDate(u['joiningDate'])}"),
+                      ],
+                    ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Preview Aadhar
-                        if (user['aadharPath'] != null)
-                          IconButton(
-                            icon: const Icon(Icons.picture_as_pdf, color: Colors.blueAccent),
-                            onPressed: () => _previewFile(user['aadharPath']),
-                          ),
-                        // Delete User
+                        IconButton(
+                          icon: const Icon(Icons.picture_as_pdf,
+                              color: Colors.orange),
+                          onPressed: () => _openFile(u['aadharPath']),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue),
+                          onPressed: () => _editUser(index),
+                        ),
                         IconButton(
                           icon: const Icon(Icons.delete, color: Colors.red),
                           onPressed: () => _deleteUser(index),
                         ),
                       ],
                     ),
-                    onTap: () {
-                      // Optional: edit user functionality
-                    },
                   ),
                 );
               },
             ),
-          ],
-        ),
-      ),
     );
   }
 }

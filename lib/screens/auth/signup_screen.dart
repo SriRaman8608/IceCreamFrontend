@@ -1,6 +1,7 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import '../customer/customer_dashboard.dart';
-import '../../data/dummy_users.dart';
+import 'package:http/http.dart' as http;
+
 import '../auth/login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -16,19 +17,21 @@ class _SignupScreenState extends State<SignupScreen>
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isLoading = false;
 
   late AnimationController _animationController;
   late Animation<double> _floatingAnimation;
 
-  // Draggable icon positions
   double icon1Top = 50, icon1Left = 30;
   double icon2Top = 150, icon2Right = 50;
   double icon3Bottom = 100, icon3Left = 100;
 
   void _togglePassword() =>
       setState(() => _obscurePassword = !_obscurePassword);
+
   void _toggleConfirmPassword() =>
       setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
 
@@ -64,7 +67,10 @@ class _SignupScreenState extends State<SignupScreen>
     super.dispose();
   }
 
-  void _signup() {
+  // ---------------------------------------------------------
+  // API INTEGRATION
+  // ---------------------------------------------------------
+  Future<void> _signup() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
@@ -84,21 +90,52 @@ class _SignupScreenState extends State<SignupScreen>
       return;
     }
 
-    // Save in dummy users (or Hive temporarily)
-    DummyUsers.users.add({
-      'name': name,
-      'email': email,
-      'password': password,
-      'role': 'customer'
-    });
+    try {
+      setState(() => _isLoading = true);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Signup successful! Please login.")),
-    );
+      final url = Uri.parse(
+          "https://ice-cream-app-backend.onrender.com/api/signup");
 
-    Navigator.pushReplacement(
-        context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "fullName": name,
+          "email": email,
+          "password": password,
+          "confirmPassword": confirm,
+        }),
+      );
+
+      setState(() => _isLoading = false);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Signup successful! Please login.")),
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      } else {
+        final message = jsonDecode(response.body)['message'] ??
+            "Signup failed. Try again.";
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
+    }
   }
+
+  // ---------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -116,13 +153,12 @@ class _SignupScreenState extends State<SignupScreen>
             ),
           ),
 
-          // Interactive floating ice cream animation
+          // Floating ice cream animation
           AnimatedBuilder(
             animation: _floatingAnimation,
             builder: (context, child) {
               return Stack(
                 children: [
-                  // Icon 1
                   Positioned(
                     top: icon1Top + _floatingAnimation.value,
                     left: icon1Left,
@@ -133,15 +169,10 @@ class _SignupScreenState extends State<SignupScreen>
                           icon1Top += details.delta.dy;
                         });
                       },
-                      child: AnimatedScale(
-                        scale: 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: const Icon(Icons.icecream,
-                            color: Colors.white70, size: 40),
-                      ),
+                      child: const Icon(Icons.icecream,
+                          color: Colors.white70, size: 40),
                     ),
                   ),
-                  // Icon 2
                   Positioned(
                     top: icon2Top - _floatingAnimation.value,
                     right: icon2Right,
@@ -152,15 +183,10 @@ class _SignupScreenState extends State<SignupScreen>
                           icon2Top += details.delta.dy;
                         });
                       },
-                      child: AnimatedScale(
-                        scale: 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: const Icon(Icons.icecream,
-                            color: Colors.white60, size: 35),
-                      ),
+                      child: const Icon(Icons.icecream,
+                          color: Colors.white60, size: 35),
                     ),
                   ),
-                  // Icon 3
                   Positioned(
                     bottom: icon3Bottom + _floatingAnimation.value,
                     left: icon3Left,
@@ -171,12 +197,8 @@ class _SignupScreenState extends State<SignupScreen>
                           icon3Bottom -= details.delta.dy;
                         });
                       },
-                      child: AnimatedScale(
-                        scale: 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: const Icon(Icons.icecream,
-                            color: Colors.white54, size: 45),
-                      ),
+                      child: const Icon(Icons.icecream,
+                          color: Colors.white54, size: 45),
                     ),
                   ),
                 ],
@@ -203,16 +225,21 @@ class _SignupScreenState extends State<SignupScreen>
                               fontWeight: FontWeight.bold,
                               color: Colors.pinkAccent)),
                       const SizedBox(height: 20),
+
                       TextField(
-                          controller: _nameController,
-                          decoration:
-                              const InputDecoration(labelText: "Full Name")),
+                        controller: _nameController,
+                        decoration:
+                            const InputDecoration(labelText: "Full Name"),
+                      ),
                       const SizedBox(height: 12),
+
                       TextField(
-                          controller: _emailController,
-                          decoration:
-                              const InputDecoration(labelText: "Email")),
+                        controller: _emailController,
+                        decoration:
+                            const InputDecoration(labelText: "Email"),
+                      ),
                       const SizedBox(height: 12),
+
                       TextField(
                         controller: _passwordController,
                         obscureText: _obscurePassword,
@@ -227,6 +254,7 @@ class _SignupScreenState extends State<SignupScreen>
                         ),
                       ),
                       const SizedBox(height: 12),
+
                       TextField(
                         controller: _confirmPasswordController,
                         obscureText: _obscureConfirmPassword,
@@ -240,28 +268,39 @@ class _SignupScreenState extends State<SignupScreen>
                           ),
                         ),
                       ),
+
                       const SizedBox(height: 24),
+
                       ElevatedButton(
-                          onPressed: _signup,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.pinkAccent,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 60, vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                        onPressed: _isLoading ? null : _signup,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.pinkAccent,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 60, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Text(
-                            "Sign Up",
-                            style: TextStyle(fontSize: 18),
-                          )),
+                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2),
+                              )
+                            : const Text("Sign Up",
+                                style: TextStyle(fontSize: 18)),
+                      ),
+
                       const SizedBox(height: 12),
+
                       TextButton(
                         onPressed: () {
                           Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const LoginScreen()));
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const LoginScreen()),
+                          );
                         },
                         child: const Text("Already have an account? Login"),
                       ),

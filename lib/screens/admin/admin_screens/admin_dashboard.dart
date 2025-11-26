@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../../../widgets/app_drawer.dart';
 import 'manage_users_screen.dart';
-import 'inventory_screen.dart';
+import '../inventory/screens/inventory_screen.dart';
 import 'admin_orders_screen.dart';
 import 'settings_screen.dart';
 import 'reports_screen.dart';
 import '../admin_screens/reveiws_screen.dart';
 import 'accounts_screen.dart';
+import 'admin_salary_screen.dart';
 import '../widgets/app_theme.dart';
 
 class AdminDashboard extends StatefulWidget {
@@ -28,7 +29,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     userBox.watch().listen((_) => setState(() {}));
   }
 
-  // Card colors for variety
   final List<Color> cardColors = [
     Colors.pinkAccent,
     Colors.orangeAccent,
@@ -48,16 +48,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
         'screen': ManageUsersScreen(adminName: widget.adminName),
       },
       {
-        'title': 'Reports',
-        'icon': Icons.bar_chart,
-        'screen': ReportsScreen(adminName: widget.adminName),
-      },
-      {
-        'title': 'Read Reviews',
-        'icon': Icons.reviews,
-        'screen': ReviewsScreen(adminName: widget.adminName),
-      },
-      {
         'title': 'Accounts',
         'icon': Icons.account_balance,
         'screen': AccountsScreen(adminName: widget.adminName),
@@ -71,6 +61,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
         'title': 'Orders',
         'icon': Icons.shopping_bag,
         'screen': AdminOrdersScreen(),
+      },
+      {
+        'title': 'Credit Salary',
+        'icon': Icons.account_balance_wallet,
+        'screen': AdminSalaryScreen(),
+      },
+      {
+        'title': 'Reports',
+        'icon': Icons.bar_chart,
+        'screen': ReportsScreen(adminName: widget.adminName),
+      },
+      {
+        'title': 'Read Reviews',
+        'icon': Icons.reviews,
+        'screen': ReviewsScreen(adminName: widget.adminName),
       },
       {
         'title': 'Settings',
@@ -110,54 +115,41 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   );
                   setState(() {});
                 },
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 1.0, end: 1.0),
-                  duration: const Duration(milliseconds: 100),
-                  builder: (context, scale, child) {
-                    return Transform.scale(
-                      scale: scale,
-                      child: child,
-                    );
-                  },
-                  child: Card(
-                    color: color,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    elevation: 8,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => card['screen'] as Widget),
-                        );
-                        setState(() {});
-                      },
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(card['icon'] as IconData,
-                              size: 40, color: Colors.white),
-                          const SizedBox(height: 10),
-                          Text(
-                            card['title'] as String,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold),
-                            textAlign: TextAlign.center,
+                child: Card(
+                  color: color,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  elevation: 8,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => card['screen'] as Widget),
+                      );
+                      setState(() {});
+                    },
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(card['icon'] as IconData, size: 40, color: Colors.white),
+                        const SizedBox(height: 10),
+                        Text(
+                          card['title'] as String,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.center,
+                        ),
+                        if (card['title'] == 'Manage Users' && userBox.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text('${userBox.values.length} users',
+                                style: const TextStyle(
+                                    color: Colors.white70, fontSize: 12)),
                           ),
-                          if (card['title'] == 'Manage Users' &&
-                              userBox.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Text('${userBox.values.length} users',
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 12)),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
                 ),

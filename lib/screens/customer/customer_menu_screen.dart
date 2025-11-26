@@ -45,6 +45,8 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
             itemCount: products.length,
             itemBuilder: (context, index) {
               final product = products[index];
+              final imageUrl = product.imageUrl ?? '';
+
               return Card(
                 color: Colors.pink.shade50,
                 shape: RoundedRectangleBorder(
@@ -59,11 +61,11 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (product.imageUrl.isNotEmpty)
+                        if (imageUrl.isNotEmpty)
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: Image.network(
-                              product.imageUrl,
+                              imageUrl,
                               height: 90,
                               width: double.infinity,
                               fit: BoxFit.cover,
@@ -89,7 +91,8 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                         ),
                         Text(
                           product.category,
-                          style: const TextStyle(fontSize: 14, color: Colors.black54),
+                          style: const TextStyle(
+                              fontSize: 14, color: Colors.black54),
                         ),
                         const Spacer(),
                         Text(
@@ -115,6 +118,7 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
   void _showProductPopup(BuildContext context, ProductModel product) {
     final Box<CartModel> cartBox = Hive.box<CartModel>('cart');
     int quantity = 1;
+    final imageUrl = product.imageUrl ?? '';
 
     showModalBottomSheet(
       context: context,
@@ -143,33 +147,42 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (product.imageUrl.isNotEmpty)
+              if (imageUrl.isNotEmpty)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Image.network(
-                    product.imageUrl,
+                    imageUrl,
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.broken_image, color: Colors.pinkAccent, size: 80),
+                    errorBuilder: (_, __, ___) => const Icon(
+                        Icons.broken_image,
+                        color: Colors.pinkAccent,
+                        size: 80),
                   ),
                 ),
               const SizedBox(height: 16),
               Text(product.name,
                   style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold, color: Colors.pinkAccent)),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.pinkAccent)),
               const SizedBox(height: 4),
-              Text(product.category, style: const TextStyle(fontSize: 16, color: Colors.black54)),
+              Text(product.category,
+                  style: const TextStyle(fontSize: 16, color: Colors.black54)),
               const SizedBox(height: 10),
               Text("₹${product.price.toStringAsFixed(2)}",
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.pinkAccent)),
+                  style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.pinkAccent)),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.remove_circle_outline, color: Colors.pinkAccent),
+                    icon: const Icon(Icons.remove_circle_outline,
+                        color: Colors.pinkAccent),
                     onPressed: () {
                       if (quantity > 1) {
                         setState(() {
@@ -179,9 +192,11 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                     },
                   ),
                   Text(quantity.toString(),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold)),
                   IconButton(
-                    icon: const Icon(Icons.add_circle_outline, color: Colors.pinkAccent),
+                    icon: const Icon(Icons.add_circle_outline,
+                        color: Colors.pinkAccent),
                     onPressed: () {
                       setState(() {
                         quantity++;
@@ -195,11 +210,12 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pinkAccent,
                   minimumSize: const Size(double.infinity, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
                   final cartItem = CartModel(
-                    productId: product.key.toString(),
+                    productId: product.id, // use id instead of key
                     name: product.name,
                     price: product.price,
                     quantity: quantity,
@@ -207,14 +223,17 @@ class _CustomerMenuScreenState extends State<CustomerMenuScreen> {
                   cartBox.add(cartItem);
 
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("${product.name} added to cart (x$quantity)")),
+                    SnackBar(
+                        content: Text(
+                            "${product.name} added to cart (x$quantity)")),
                   );
 
                   Navigator.pop(context);
                 },
                 icon: const Icon(Icons.add_shopping_cart, color: Colors.white),
                 label: const Text("ADD TO CART",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 10),
             ],

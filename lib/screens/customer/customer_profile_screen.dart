@@ -43,8 +43,8 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () {
-              Navigator.pushReplacement(
-                  context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+              Navigator.pushReplacement(context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()));
             },
             child: const Text("Logout"),
           ),
@@ -67,30 +67,39 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
             TextField(
               controller: feedbackController,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: "Enter your feedback"),
+              decoration:
+                  const InputDecoration(labelText: "Enter your feedback"),
             ),
             const SizedBox(height: 12),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text("Rating:"),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: StatefulBuilder(
-                    builder: (context, setStateSlider) {
-                      return Slider(
-                        value: rating,
-                        min: 1,
-                        max: 5,
-                        divisions: 4,
-                        label: rating.toString(),
-                        onChanged: (value) {
-                          setStateSlider(() {
-                            rating = value;
-                          });
-                        },
-                      );
-                    },
-                  ),
+                const SizedBox(height: 6),
+                // Star Row on new line
+                StatefulBuilder(
+                  builder: (context, setStateStar) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(5, (index) {
+                        return IconButton(
+                          icon: Icon(
+                            Icons.star,
+                            color: rating > index
+                                ? Colors.amber
+                                : Colors.grey[300],
+                          ),
+                          onPressed: () {
+                            setStateStar(() => rating = (index + 1).toDouble());
+                          },
+                          iconSize: 32,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          splashRadius: 20,
+                        );
+                      }),
+                    );
+                  },
                 ),
               ],
             ),
@@ -104,10 +113,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.pinkAccent),
             onPressed: () {
-              // TODO: Save feedback and rating
+              // TODO: Save feedbackController.text and rating somewhere
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Thank you for your feedback!")));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text("Thank you for your feedback!")));
             },
             child: const Text("Submit"),
           ),
@@ -130,7 +139,9 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                 child: Icon(Icons.person, size: 50, color: Colors.white),
               ),
               const SizedBox(height: 20),
-              Text(_name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(_name,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
               Text(_email),
             ],

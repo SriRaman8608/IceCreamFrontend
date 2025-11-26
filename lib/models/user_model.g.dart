@@ -23,13 +23,18 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       password: fields[3] as String,
       role: fields[4] as UserRole,
       createdAt: fields[5] as DateTime,
+      salary: fields[6] as double,
+      salaryCredited: fields[7] as bool,
+      creditedDate: fields[8] as DateTime?,
+      pendingSalary: fields[9] as double,
+      lastPendingIncrementIso: fields[10] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -41,7 +46,17 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..writeByte(4)
       ..write(obj.role)
       ..writeByte(5)
-      ..write(obj.createdAt);
+      ..write(obj.createdAt)
+      ..writeByte(6)
+      ..write(obj.salary)
+      ..writeByte(7)
+      ..write(obj.salaryCredited)
+      ..writeByte(8)
+      ..write(obj.creditedDate)
+      ..writeByte(9)
+      ..write(obj.pendingSalary)
+      ..writeByte(10)
+      ..write(obj.lastPendingIncrementIso);
   }
 
   @override

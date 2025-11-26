@@ -17,28 +17,37 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return ProductModel(
-      name: fields[0] as String,
-      category: fields[1] as String,
-      price: fields[2] as double,
-      imageUrl: fields[3] as String,
-      description: fields[4] as String,
+      id: fields[0] as String,
+      name: fields[1] as String,
+      category: fields[2] as String,
+      price: fields[3] as double,
+      imageUrl: fields[4] as String?,
+      description: fields[5] as String,
+      stock: fields[6] as int,
+      lowStockThreshold: fields[7] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, ProductModel obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(8)
       ..writeByte(0)
-      ..write(obj.name)
+      ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.category)
+      ..write(obj.name)
       ..writeByte(2)
-      ..write(obj.price)
+      ..write(obj.category)
       ..writeByte(3)
-      ..write(obj.imageUrl)
+      ..write(obj.price)
       ..writeByte(4)
-      ..write(obj.description);
+      ..write(obj.imageUrl)
+      ..writeByte(5)
+      ..write(obj.description)
+      ..writeByte(6)
+      ..write(obj.stock)
+      ..writeByte(7)
+      ..write(obj.lowStockThreshold);
   }
 
   @override
